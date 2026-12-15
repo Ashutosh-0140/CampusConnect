@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import com.campusconnect.backend.exception.DuplicateEmailException;
 
 @Service
 public class StudentService {
@@ -20,6 +21,9 @@ public class StudentService {
 
     // Add student
     public Student addStudent(Student student) {
+        if(studentRepository.existsByEmail(student.getEmail())){
+            throw new DuplicateEmailException("Email Already registered");
+        }
         return studentRepository.save(student);
     }
 
@@ -33,6 +37,15 @@ public class StudentService {
         return studentRepository.findById(id).orElse(null);
     }
 
+    //Get student by department
+    public List<Student> getStudentsByDepartment(String department) {
+        return studentRepository.findByDepartment(department);
+    }
+    //Find by cgpa
+    public List<Student> getStudentsByMinimumCgpa(Double cgpa) {
+        return studentRepository.findByCgpaGreaterThanEqual(cgpa);
+    }
+
     // Update student
     public Student updateStudent(int id, Student updatedStudent) {
 
@@ -42,6 +55,12 @@ public class StudentService {
         if (optionalStudent.isPresent()) {
 
             Student existingStudent = optionalStudent.get();
+
+            if (!existingStudent.getEmail().equals(updatedStudent.getEmail())
+                    && studentRepository.existsByEmail(updatedStudent.getEmail())) {
+                throw new DuplicateEmailException("Email already registered!");
+            }
+
 
             existingStudent.setName(updatedStudent.getName());
             existingStudent.setEmail(updatedStudent.getEmail());

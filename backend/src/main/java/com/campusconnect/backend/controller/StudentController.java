@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/students")
@@ -18,7 +19,7 @@ public class StudentController {
     }
 
     @PostMapping
-    public ResponseEntity<Student> addStudent(@RequestBody Student student){
+    public ResponseEntity<Student> addStudent(@Valid @RequestBody Student student){
         Student savedStudent = studentService.addStudent(student);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedStudent);
     }
@@ -39,10 +40,28 @@ public class StudentController {
         return ResponseEntity.ok(student);
     }
 
+    @GetMapping("/department/{department}")
+    public ResponseEntity<List<Student>> getStudentsByDepartment(
+            @PathVariable String department) {
+
+        return ResponseEntity.ok(
+                studentService.getStudentsByDepartment(department)
+        );
+    }
+
+    @GetMapping("/cgpa/{cgpa}")
+    public ResponseEntity<List<Student>> getStudentsByMinimumCgpa(
+            @PathVariable Double cgpa) {
+
+        return ResponseEntity.ok(
+                studentService.getStudentsByMinimumCgpa(cgpa)
+        );
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable int id,
-            @RequestBody Student updateStudent
+            @Valid @RequestBody Student updateStudent
     ){
         Student student = studentService.updateStudent(id, updateStudent);
 

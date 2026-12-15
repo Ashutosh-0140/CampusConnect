@@ -1,6 +1,14 @@
 package com.campusconnect.backend.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.persistence.Column;
 
 @Entity
 @Table(name = "students")
@@ -10,9 +18,21 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @NotBlank(message = " Department is required")
     private String department;
+
+    @NotBlank(message = "Student name is required")
+    @Size(min=2, max = 100, message="Name must be between 2 and 100 characters")
     private String name;
+
+    @NotBlank(message="Email is required")
+    @Email(message = "Please enter a valid Email address")
+    @Column(nullable = false, unique = true)
     private String email;
+
+    @NotNull(message = "CGPA is required")
+    @DecimalMin(value = "0.0", message="CGPA can't be below 0")
+    @DecimalMax(value="10.0", message="CGPA cannot be exceed 10" )
     private Double cgpa;
 
     // Required by JPA and Jackson
