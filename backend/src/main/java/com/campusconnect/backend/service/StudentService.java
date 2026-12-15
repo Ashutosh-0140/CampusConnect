@@ -1,45 +1,67 @@
+
 package com.campusconnect.backend.service;
 
 import com.campusconnect.backend.model.Student;
+import com.campusconnect.backend.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class StudentService {
-    private final List<Student> students = new ArrayList<>();
 
-    public Student addStudent(Student student){
-        students.add(student);
-        return student;
+    private final StudentRepository studentRepository;
+
+    // Constructor injection
+    public StudentService(StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
     }
-    public List<Student> getAllStudents(){
-        return students;
+
+    // Add student
+    public Student addStudent(Student student) {
+        return studentRepository.save(student);
     }
-    public Student getStudentById(int id){
-        for(Student student: students){
-            if(student.getId() == id){
-                return student;
-            }
+
+    // Get all students
+    public List<Student> getAllStudents() {
+        return studentRepository.findAll();
+    }
+
+    // Get student by ID
+    public Student getStudentById(int id) {
+        return studentRepository.findById(id).orElse(null);
+    }
+
+    // Update student
+    public Student updateStudent(int id, Student updatedStudent) {
+
+        Optional<Student> optionalStudent =
+                studentRepository.findById(id);
+
+        if (optionalStudent.isPresent()) {
+
+            Student existingStudent = optionalStudent.get();
+
+            existingStudent.setName(updatedStudent.getName());
+            existingStudent.setEmail(updatedStudent.getEmail());
+            existingStudent.setDepartment(updatedStudent.getDepartment());
+            existingStudent.setCgpa(updatedStudent.getCgpa());
+
+            return studentRepository.save(existingStudent);
         }
+
         return null;
     }
 
-    public Student updateStudent(int id, Student updatedStudent){
-        for(Student student: students){
-            if(student.getId() == id){
-                student.setName(updatedStudent.getName());
-                student.setEmail(updatedStudent.getEmail());
-                student.setDepartment(updatedStudent.getDepartment());
-                student.setCgpa(updatedStudent.getCgpa());
-                return student;
-            }
-        }
-        return null;
-    }
-    public boolean deleteStudent(int id){
-        return students.removeIf(student -> student.getId() ==  id);
-    }
+    // Delete student
+    public boolean deleteStudent(int id) {
 
+        if (studentRepository.existsById(id)) {
+            studentRepository.deleteById(id);
+            return true;
+        }
+
+        return false;
+    }
 }

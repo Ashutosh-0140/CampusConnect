@@ -1,14 +1,25 @@
 package com.campusconnect.backend.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "students")
 public class Student {
 
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
     private String department;
     private String name;
     private String email;
-    private double cgpa;
+    private Double cgpa;
 
-    public Student(int id, String name, String email, String department, double cgpa){
+    // Required by JPA and Jackson
+    public Student() {
+    }
+
+    public Student(Integer id, String name, String email, String department, Double cgpa) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -16,19 +27,11 @@ public class Student {
         this.cgpa = cgpa;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -48,11 +51,19 @@ public class Student {
         this.name = name;
     }
 
-    public double getCgpa() {
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Double getCgpa() {
         return cgpa;
     }
 
-    public void setCgpa(double cgpa) {
+    public void setCgpa(Double cgpa) {
         this.cgpa = cgpa;
     }
 }
