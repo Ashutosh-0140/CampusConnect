@@ -3,27 +3,49 @@ package com.campusconnect.backend.service;
 
 import com.campusconnect.backend.model.Student;
 import com.campusconnect.backend.repository.StudentRepository;
+import com.campusconnect.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 import com.campusconnect.backend.exception.DuplicateEmailException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.campusconnect.backend.model.User;
+
 
 @Service
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final UserRepository userRepository;
+    //private final StudentRepository studentRepository;
 
     // Constructor injection
-    public StudentService(StudentRepository studentRepository) {
-        this.studentRepository = studentRepository;
-    }
+    public StudentService(
+            StudentRepository studentRepository,
+            UserRepository userRepository) {
 
+        this.studentRepository = studentRepository;
+        this.userRepository = userRepository;
+    }
     // Add student
     public Student addStudent(Student student) {
-        if(studentRepository.existsByEmail(student.getEmail())){
-            throw new DuplicateEmailException("Email Already registered");
+
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        if (studentRepository.findByUser(user).isPresent()) {
+            throw new RuntimeException("Student profile already exists");
         }
+
+        student.setUser(user);
+        student.setEmail(user.getEmail());
+
         return studentRepository.save(student);
     }
 
@@ -35,6 +57,21 @@ public class StudentService {
     // Get student by ID
     public Student getStudentById(int id) {
         return studentRepository.findById(id).orElse(null);
+    }
+
+    public Student getMyProfile() {
+
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        return studentRepository.findByUser(user)
+                .orElseThrow(() ->
+                        new RuntimeException("Student profile not found"));
     }
 
     //Get student by department

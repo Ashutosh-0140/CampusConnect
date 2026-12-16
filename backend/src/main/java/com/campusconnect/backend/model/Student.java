@@ -9,6 +9,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.persistence.Column;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import com.campusconnect.backend.model.User;
 
 @Entity
 @Table(name = "students")
@@ -34,6 +37,10 @@ public class Student {
     @DecimalMin(value = "0.0", message="CGPA can't be below 0")
     @DecimalMax(value="10.0", message="CGPA cannot be exceed 10" )
     private Double cgpa;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
 
     // Required by JPA and Jackson
     public Student() {
@@ -85,5 +92,13 @@ public class Student {
 
     public void setCgpa(Double cgpa) {
         this.cgpa = cgpa;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

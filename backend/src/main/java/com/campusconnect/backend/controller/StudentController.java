@@ -58,6 +58,11 @@ public class StudentController {
         );
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<Student> getMyProfile() {
+        return ResponseEntity.ok(studentService.getMyProfile());
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable int id,
