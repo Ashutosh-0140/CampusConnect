@@ -12,8 +12,10 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -49,10 +51,17 @@ public class SecurityConfig {
 
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
-                .exceptionHandling(exception ->
-                        exception.authenticationEntryPoint(
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
                         )
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            System.out.println("ACCESS DENIED: " +
+                                    accessDeniedException.getMessage());
+
+                            response.setStatus(HttpStatus.FORBIDDEN.value());
+                        })
+
                 );
 
         return http.build();

@@ -4,6 +4,7 @@ import com.campusconnect.backend.model.Student;
 import com.campusconnect.backend.service.StudentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,11 +25,13 @@ public class StudentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(savedStudent);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents(){
-        return ResponseEntity.ok( studentService.getAllStudents());
+    public ResponseEntity<List<Student>> getAllStudents() {
+        return ResponseEntity.ok(studentService.getAllStudents());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<Student> getStudentById
             (@PathVariable int id){
@@ -41,6 +44,7 @@ public class StudentController {
     }
 
     @GetMapping("/department/{department}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Student>> getStudentsByDepartment(
             @PathVariable String department) {
 
@@ -49,6 +53,7 @@ public class StudentController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/cgpa/{cgpa}")
     public ResponseEntity<List<Student>> getStudentsByMinimumCgpa(
             @PathVariable Double cgpa) {
@@ -63,6 +68,7 @@ public class StudentController {
         return ResponseEntity.ok(studentService.getMyProfile());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable int id,
@@ -76,6 +82,7 @@ public class StudentController {
         return ResponseEntity.ok(student);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable int id){
         boolean deleted = studentService.deleteStudent(id);

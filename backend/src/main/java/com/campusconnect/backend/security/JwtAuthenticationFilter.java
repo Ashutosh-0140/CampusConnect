@@ -32,6 +32,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
+        System.out.println("REQUEST PATH: " + request.getRequestURI());
+
+        System.out.println("AUTH HEADER PRESENT: " +
+                (authHeader != null && authHeader.startsWith("Bearer ")));
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
@@ -40,9 +44,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (jwtService.isTokenValid(token)
                     && SecurityContextHolder.getContext()
                     .getAuthentication() == null) {
-
+                System.out.println("JWT TOKEN IS VALID");
                 String email = jwtService.extractEmail(token);
                 String role = jwtService.extractRole(token);
+                System.out.println("JWT EMAIL: " + email);
+                System.out.println("JWT ROLE: " + role);
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
@@ -51,6 +57,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 List.of(new SimpleGrantedAuthority("ROLE_" + role))
                         );
 
+                System.out.println("AUTHORITIES: " +
+                        authentication.getAuthorities());
+
+                System.out.println("IS AUTHENTICATED: " +
+                        authentication.isAuthenticated());
+
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
+
+                System.out.println("JWT AUTHENTICATION SET SUCCESSFULLY");
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
             }
