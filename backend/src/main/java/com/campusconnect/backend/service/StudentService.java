@@ -11,6 +11,7 @@ import java.util.Optional;
 import com.campusconnect.backend.exception.DuplicateEmailException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.campusconnect.backend.model.User;
+import com.campusconnect.backend.dto.StudentProfileUpdateRequest;
 
 
 @Service
@@ -59,6 +60,8 @@ public class StudentService {
         return studentRepository.findById(id).orElse(null);
     }
 
+
+    //get my profile individual
     public Student getMyProfile() {
 
         String email = SecurityContextHolder.getContext()
@@ -73,6 +76,32 @@ public class StudentService {
                 .orElseThrow(() ->
                         new RuntimeException("Student profile not found"));
     }
+
+
+    // Update my own profile
+
+    public Student updateMyProfile(StudentProfileUpdateRequest updatedStudent) {
+
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        Student existingStudent = studentRepository.findByUser(user)
+                .orElseThrow(() ->
+                        new RuntimeException("Student profile not found"));
+
+        existingStudent.setName(updatedStudent.getName());
+        existingStudent.setDepartment(updatedStudent.getDepartment());
+        existingStudent.setCgpa(updatedStudent.getCgpa());
+
+        return studentRepository.save(existingStudent);
+    }
+
+
 
     //Get student by department
     public List<Student> getStudentsByDepartment(String department) {

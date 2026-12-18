@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import com.campusconnect.backend.dto.StudentProfileUpdateRequest;
 
 import java.util.List;
 import jakarta.validation.Valid;
@@ -67,6 +68,20 @@ public class StudentController {
     public ResponseEntity<Student> getMyProfile() {
         return ResponseEntity.ok(studentService.getMyProfile());
     }
+
+
+
+
+    @PutMapping("/me")
+    public ResponseEntity<Student> updateMyProfile(
+            @Valid @RequestBody StudentProfileUpdateRequest updatedStudent) {
+
+        Student student = studentService.updateMyProfile(updatedStudent);
+
+        return ResponseEntity.ok(student);
+    }
+
+
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
